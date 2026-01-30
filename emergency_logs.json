@@ -1,0 +1,18 @@
+[
+  {
+    "type": "Fire",
+    "priority": "MEDIUM",
+    "latitude": 30.681337232284967,
+    "longitude": 76.60570665806925,
+    "address": "landran chandigarh, Jhanjeri, Kharar Tahsil, Sahibzada Ajit Singh Nagar, Punjab, 140307, India",
+    "time": "2026-01-30 07:07:25"
+  },
+  {
+    "type": "Medical",
+    "priority": "HIGH",
+    "latitude": 30.681337232284967,
+    "longitude": 76.60570665806925,
+    "address": "landran chandigarh, Jhanjeri, Kharar Tahsil, Sahibzada Ajit Singh Nagar, Punjab, 140307, India",
+    "time": "2026-01-30 07:07:47"
+  }
+]

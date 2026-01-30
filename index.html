@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚨 Life Saver</title>
+
+  <style>
+    /* ===== GLOBAL STYLES ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', Arial, sans-serif;
+      background: linear-gradient(to bottom, #fff0f0, #ffe5e5);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: linear-gradient(90deg, #ff1744, #ff5252);
+      color: #fff;
+      padding: 25px 15px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      border-bottom-left-radius: 25px;
+      border-bottom-right-radius: 25px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    }
+    nav, #bottomNav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 15px;
+    }
+    nav button, #bottomNav button {
+      flex: 1 1 120px;
+      background: #fff;
+      color: #d50000;
+      border: none;
+      padding: 14px 20px;
+      font-weight: 600;
+      font-size: 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    }
+    nav button:hover, #bottomNav button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      background: #ffebeb;
+    }
+    #output {
+      flex: 1;
+      margin: 20px auto;
+      padding: 25px;
+      max-width: 650px;
+      background: #fff;
+      border-radius: 25px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      min-height: 280px;
+      overflow-y: auto;
+      transition: all 0.3s ease;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    #output h3 {
+      color: #d50000;
+      margin-bottom: 15px;
+      font-size: 22px;
+    }
+
+    #output ul {
+      margin-left: 20px;
+      margin-bottom: 15px;
+    }
+    button.option {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      font-size: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #ff1744, #ff5252);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      transition: all 0.3s ease;
+    }
+
+    button.option:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    a.call {
+      display: block;
+      margin-top: 18px;
+      padding: 14px;
+      background: #d50000;
+      color: #fff;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      transition: all 0.3s ease;
+    }
+
+    a.call:hover {
+      background: #ff1744;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    @media (max-width: 500px) {
+      nav button, #bottomNav button {
+        flex: 1 1 100%;
+      }
+      #output {
+        margin: 15px;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<header>🚨 Life Saver</header>
+
+<nav>
+  <button onclick="fire(); sendEmergency('Fire')">🔥 Fire</button>
+  <button onclick="medical(); sendEmergency('Medical')">🚑 Medical</button>
+  <button onclick="police(); sendEmergency('Police')">🚓 Police</button>
+</nav>
+
+<div id="output">
+  <p style="text-align:center;">Select an emergency from above to get instructions and call options.</p>
+</div>
+
+<div id="bottomNav">
+  <button onclick="openNearbyOnMaps('hospital')">🏥 Nearby Hospitals</button>
+  <button onclick="openNearbyOnMaps('police')">🚓 Nearby Police Stations</button>
+  <button onclick="openNearbyOnMaps('fire')">🚒 Nearby Fire Stations</button>
+</div>
+
+<script>
+
+function sendEmergency(type) {
+  if (!navigator.geolocation) {
+    alert("Geolocation not supported");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(pos => {
+    fetch("http://127.0.0.1:5000/emergency", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: type,
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("output").innerHTML += `
+        <p><b>Detected Address:</b><br>${data.address}</p>
+      `;
+    });
+  });
+}
+function fire() {
+  document.getElementById("output").innerHTML = `
+    <h3>🔥 Fire Emergency</h3>
+    <button class="option" onclick="fireKitchen()">Kitchen Fire</button>
+    <button class="option" onclick="fireElectrical()">Electrical Fire</button>
+    <button class="option" onclick="fireOutside()">Outside Fire</button>
+  `;
+}
+
+function fireKitchen() {
+  document.getElementById("output").innerHTML = `
+    <h3>🔥 Kitchen Fire</h3>
+    <ul>
+      <li>Turn off gas supply</li>
+      <li>Do NOT pour water on oil fire</li>
+      <li>Cover flames if possible</li>
+    </ul>
+    <a class="call" href="tel:101">📞 Call Fire Brigade (101)</a>
+  `;
+}
+
+function fireElectrical() {
+  document.getElementById("output").innerHTML = `
+    <h3>⚡ Electrical Fire</h3>
+    <ul>
+      <li>Switch off main power</li>
+      <li>Use electrical extinguisher</li>
+      <li>Keep safe distance</li>
+    </ul>
+    <a class="call" href="tel:101">📞 Call Fire Brigade (101)</a>
+  `;
+}
+
+function fireOutside() {
+  document.getElementById("output").innerHTML = `
+    <h3>🔥 Outside Fire</h3>
+    <ul>
+      <li>Alert nearby people</li>
+      <li>Call fire brigade immediately</li>
+    </ul>
+    <a class="call" href="tel:101">📞 Call Fire Brigade (101)</a>
+  `;
+}
+
+function medical() {
+  document.getElementById("output").innerHTML = `
+    <h3>🚑 Medical Emergency</h3>
+    <button class="option" onclick="medicalHeart()">Chest Pain</button>
+    <button class="option" onclick="medicalAccident()">Accident / Bleeding</button>
+    <button class="option" onclick="medicalUnconscious()">Unconscious</button>
+  `;
+}
+
+function medicalHeart() {
+  document.getElementById("output").innerHTML = `
+    <h3>💔 Chest Pain</h3>
+    <p>Keep person calm and seated.</p>
+    <a class="call" href="tel:102">📞 Call Ambulance (102)</a>
+  `;
+}
+
+function medicalAccident() {
+  document.getElementById("output").innerHTML = `
+    <h3>🩹 Accident</h3>
+    <ul>
+      <li>Apply pressure to bleeding</li>
+      <li>Do not move injured person</li>
+    </ul>
+    <a class="call" href="tel:102">📞 Call Ambulance (102)</a>
+  `;
+}
+
+function medicalUnconscious() {
+  document.getElementById("output").innerHTML = `
+    <h3>😵 Unconscious Person</h3>
+    <ul>
+      <li>Check breathing</li>
+      <li>Start CPR if trained</li>
+    </ul>
+    <a class="call" href="tel:102">📞 Call Ambulance (102)</a>
+  `;
+}
+
+function police() {
+  document.getElementById("output").innerHTML = `
+    <h3>🚓 Police Emergency</h3>
+    <button class="option" onclick="policeTheft()">Theft</button>
+    <button class="option" onclick="policeHarassment()">Harassment</button>
+    <button class="option" onclick="policeLost()">Lost Person</button>
+  `;
+}
+
+function policeTheft() {
+  document.getElementById("output").innerHTML = `
+    <h3>Theft / Robbery</h3>
+    <ul>
+      <li>Stay safe</li>
+      <li>Do not chase</li>
+    </ul>
+    <a class="call" href="tel:100">📞 Call Police (100)</a>
+  `;
+}
+
+function policeHarassment() {
+  document.getElementById("output").innerHTML = `
+    <h3>Harassment / Violence</h3>
+    <ul>
+      <li>Move to safe place</li>
+    </ul>
+    <a class="call" href="tel:100">📞 Call Police (100)</a>
+  `;
+}
+
+function policeLost() {
+  document.getElementById("output").innerHTML = `
+    <h3>Lost / Missing</h3>
+    <ul>
+      <li>Search nearby</li>
+    </ul>
+    <a class="call" href="tel:100">📞 Call Police (100)</a>
+  `;
+}
+function openNearbyOnMaps(type) {
+  if (!navigator.geolocation) {
+    alert("Geolocation not supported");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(position => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+
+    let queryMap = {
+      hospital: "hospitals",
+      police: "police stations",
+      fire: "fire stations"
+    };
+
+    const query = queryMap[type] || "hospitals";
+
+    const url = `https://www.google.com/maps/search/${query}/@${lat},${lon},14z`;
+
+    window.open(url, "_blank");
+  });
+}
+
+</script>
+
+</body>
+</html>
